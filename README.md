@@ -1,10 +1,19 @@
 # FPGA-Based Real-Time Color Detection and Object Tracking
 
-## Overview
-
 In this design, the system receives video data from a laptop and processes it through the Digilent Zybo Z7-10 FPGA development board. The HDMI signal is converted into pixel data, processed through the development board, and transmitted to an external monitor at a resolution of 1280 × 720 pixels and a refresh rate of 60 Hz.
 
-As a video plays on the external monitor, the system detects red, green, and blue objects and tracks their movement by placing bounding boxes around the detected color regions. The onboard switches allow the user to enable or disable individual colors and control the visibility of the bounding boxes. The onboard RGB LED lights up according to the colors being tracked.
+As a video plays on the external monitor, the system detects red, green, and blue objects and tracks their movement by placing bounding boxes around the detected color regions. The onboard switches allow the user to enable or disable individual colors and control the visibility of the bounding boxes. The onboard RGB LED lights up according to the colors being tracked.  
+
+## Hardware and Software Used
+
+### Hardware
+- **Digilent Zybo Z7-10 FPGA Development Board**
+- **External HDMI Monitor** - Displays processed video and bounding boxes
+- **HDMI Cables** - Video input and output connections
+
+### Software and Development Tools
+- **Vivado 2023.1**
+  - Verilog Hardware Description Language (HDL)
 
 ### Onboard Switch Assignments
 
@@ -176,7 +185,9 @@ The analyzer was configured to trigger on the rising edge (R) of the `red_detect
 
 The X coordinate begins changing when VDE transitions to 1, while the Y coordinate remains constant at `0C8` (200 decimal). The capture shows that active pixels are being scanned within the same video row. At the displayed zoom level, the X coordinate changes too frequently to read individual counter values; a closer view can verify its increments.
 
-Together, the captured signals verify that red pixels are being detected during active video and that the pixel position and object tracking information are being processed.
+Together, the captured signals verify that red pixels are being detected during active video and that the pixel position and object tracking information are being processed. Below is the simulation waveform:  
+
+![ILA Simulation Waveform](Images/IntegratedLogicAnalyzerSimulation.png)  
 
 ## Design Results
 
