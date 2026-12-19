@@ -105,6 +105,8 @@ This module uses the recovered 74.25 MHz pixel clock to determine the rate at wh
 
 ### Object Tracking Blocks  
 
+**Block instances:** `object_tracker_0`, `object_tracker_1`, `object_tracker_2`
+
 This block determines the boundaries of the detected color region. The coordinates received from the pixel coordinate block are examined whenever a matching pixel is detected throughout the video frame.
 
 The module maintains four coordinate boundaries:
@@ -178,9 +180,7 @@ Together, the captured signals verify that red pixels are being detected during 
 
 ## Design Results
 
-Below are the outputs of the completed design.
-
-### Design Output  
+Below is the final system output:
 
 [▶ Watch Color Object Tracking Demonstration](Videos/ColorObjectTrackingVideo.mp4)
 
@@ -202,4 +202,11 @@ This confirms that the system functions as intended.
 
 The Integrated Logic Analyzer (ILA) and its supporting debug circuitry consumed the majority of the logic resources because they were used to capture and monitor internal signals during hardware testing. Each object tracker utilized 31 LUTs and 90 registers. The bounding box modules used approximately 86 LUTs and zero registers due to their use of combinational logic.
 
-Overall, the design utilized a relatively small percentage of the available logic and memory resources, leaving room for future improvements and additional functionality.
+## Conclusion  
+
+The design was successfully implemented using the Digilent Zybo Z7-10 FPGA development board while using the Zynq processor system. Using Vivado and Vitis with
+Verilog HDL, the system was able to receive HDMI video at 720p picture quality and 60Hz refresh rate. It was capable of detecting red, green, and blue colored objects simultaneously, one object of each color at a time. Throughout the development process, there were some challenges encountered which involved distorted images and clock synchronization issues. However, it was resolved after running live simulations using Vivado's Integrated Logic Analyzer (ILA) tool to observe the internal signals.  
+
+Although the design successfully achieved the objective, there are some noticeable limitations. For example, the objects were detected primarily on their RGB values versus shape or texture. Portions of the background can also produce false detections causing the bounding box to inaccurately size around the intended object and different lighting and shadows can push the object outside the RGB thresholds which would cause detection inaccuracies. Another limitation is if there are multiple objects of the same color, the system will attempt to enclose all in a single bounding box versus boxing them individually. Future improvements would be necessary to increase the reliability in terms of accuracy.  
+
+Overall, this system design provided valuable hands-on experience in hardware and software implementation and in-depth knowledge of how video can be processed through FPGA hardware. It demonstrates how individual digital hardware modules can integrate together to create a functional color detection and object tracking system while utilizing a relatively small percentage of available FPGA resources.
