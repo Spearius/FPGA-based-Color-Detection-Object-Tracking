@@ -21,11 +21,7 @@ As a video plays on the external monitor, the system detects red, green, and blu
 
 Below is the block diagram of the full hardware implementation.
 
-### Block Diagram
-
-<!-- Add the full Vivado block diagram here once it is uploaded to the repository:
-![Vivado block diagram](images/block_diagram.png)
--->
+![Full System Block Diagram](Images/Full_System_Block_Diagram.png)  
 
 The block diagram uses pre-designed Intellectual Property (IP) cores, including the HDMI receiver and transmitter cores provided by Digilent. Other blocks available in the Vivado IP Catalog were configured, including the Clocking Wizard, Constants, Utility Vector Logic, Integrated Logic Analyzer (ILA), and Zynq Processing System. However, the Zynq Processing System was not utilized for video processing in this version of the project.
 
@@ -37,18 +33,28 @@ Below is a description of the main IP cores and custom-written modules used in t
 
 **Block instance:** `clk_wiz_0`
 
-<!-- ![Clocking Wizard](images/clocking_wizard.png) -->
-
 The Zybo Z7-10 provides a 125 MHz system clock. This clock is input into the Clocking Wizard, where it is converted into a 200 MHz reference clock for the HDMI receiver. Incoming video signals may not arrive perfectly aligned with the receiver's sampling clock. The 200 MHz reference clock helps calibrate the receiver's adjustable input delay circuits so that the incoming data can be reliably decoded.
 
 Another clock frequency utilized is 74.25 MHz. This is the recovered pixel clock, which comes from the incoming HDMI signal from the laptop rather than the Clocking Wizard. This clock is also discussed in the Pixel Coordinates Block section.
 
 ### HDMI Interface Blocks
 
-**Block instances:** `dvi2rgb_0`, `rgb2dvi_0`
+<table>
+  <tr>
+    <th align="center">dvi2rgb_0 (HDMI Receiver)</th>
+    <th align="center">rgb2dvi_0 (HDMI Transmitter)</th>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="Images/dvi2rgb_0_Configuration.png" width="100%">
+    </td>
+    <td width="50%">
+      <img src="Images/rgb2dvi_0_Configuration.png" width="100%">
+    </td>
+  </tr>
+</table>
 
-<!-- ![HDMI receiver](images/hdmi_receiver.png) -->
-<!-- ![HDMI transmitter](images/hdmi_transmitter.png) -->
+**Block instances:** `dvi2rgb_0`, `rgb2dvi_0`
 
 The HDMI receiver receives digital video data through the HDMI RX port on the Zybo using a signaling method known as Transition-Minimized Differential Signaling (TMDS). This incoming signal is decoded so that the custom Verilog modules can process the video data.
 
@@ -66,9 +72,7 @@ The HDMI transmitter performs the reverse operation of the receiver by encoding 
 
 ### Color Detection Block
 
-**Block instance:** `color_detector_0`
-
-<!-- ![Color detector](images/color_detector.png) -->
+**Block instance:** `color_detector_0`  
 
 This block determines whether each incoming pixel belongs to red, green, or blue. The 24-bit pixel data from the HDMI receiver is separated into three individual 8-bit color components. The block detects the color by comparing the intensity of each component against predefined thresholds.
 
@@ -84,9 +88,7 @@ The color detector uses the video data enable and color selection signals to det
 
 ### Pixel Coordinates Block
 
-**Block instance:** `pixel_coordinates_0`
-
-<!-- ![Pixel coordinate generator](images/pixel_coordinates.png) -->
+**Block instance:** `pixel_coordinates_0`  
 
 Aside from determining which color threshold is met, the system must also know where the detected pixel is located within the video frame. This block uses two counters to determine the X and Y coordinates as pixels are scanned row by row.
 
@@ -101,11 +103,7 @@ A vertical resolution of 720 pixels requires coordinate values from 0 to 719. A 
 
 This module uses the recovered 74.25 MHz pixel clock to determine the rate at which incoming pixel locations are processed.
 
-### Object Tracking Blocks
-
-**Block instances:** `object_tracker_0`, `object_tracker_1`, `object_tracker_2`
-
-<!-- ![Object tracker](images/object_tracker.png) -->
+### Object Tracking Blocks  
 
 This block determines the boundaries of the detected color region. The coordinates received from the pixel coordinate block are examined whenever a matching pixel is detected throughout the video frame.
 
@@ -122,9 +120,7 @@ Three separate object tracker instances allow separate coordinate boundaries to 
 
 ### Bounding Box Blocks
 
-**Block instances:** `bounding_box_0`, `bounding_box_1`, `bounding_box_2`
-
-<!-- ![Bounding box generator](images/bounding_box.png) -->
+**Block instances:** `bounding_box_0`, `bounding_box_1`, `bounding_box_2`  
 
 This block draws the bounding box around the detected color region. The current pixel coordinates are compared against the four boundaries determined by the object tracker. If the current pixel is located within the three-pixel-wide bounding box border, the original pixel color is replaced with the specified bounding box color. Otherwise, the original pixel data passes through unchanged.
 
@@ -138,9 +134,7 @@ Three bounding box modules are connected in series so that all three color overl
 
 ### Tracking Control Block
 
-**Block instance:** `tracking_control_0`
-
-<!-- ![Tracking control](images/tracking_control.png) -->
+**Block instance:** `tracking_control_0`  
 
 This module allows the user to physically interact with the system using the four onboard switches and visually by looking at the onboard RGB LED. The switch signals and LED outputs are assigned to physical board pins through the constraint file.
 
@@ -164,11 +158,15 @@ The onboard RGB LED lights up depending on the colors of the objects being track
 | White | 1 | 1 | 1 |
 | OFF | 0 | 0 | 0 |
 
-### Integrated Logic Analyzer (ILA) Block
+### Integrated Logic Analyzer (ILA) Block  
 
-**Block instance:** `ila_0`
+<p align="center">
+  <img src="Images/ila_0_Configuration.png" width="32%">
+  <img src="Images/ila_0_Configuration2.png" width="32%">
+  <img src="Images/ila_0_Configuration3.png" width="32%">
+</p>
 
-<!-- ![ILA waveform for red detection](images/ila_waveform.png) -->
+**Block instance:** `ila_0`  
 
 This block was used for hardware debugging to monitor and verify internal signals while the FPGA operated in real time. The test shown in the ILA capture was performed to verify red color detection, pixel coordinates, and object boundaries.
 
@@ -182,10 +180,9 @@ Together, the captured signals verify that red pixels are being detected during 
 
 Below are the outputs of the completed design.
 
-### Design Output
+### Design Output  
 
-<!-- ![Tracking red, green, and blue round objects](images/design_output_1.png) -->
-<!-- ![Tracking colored hemisphere shapes](images/design_output_2.png) -->
+[▶ Watch Color Object Tracking Demonstration](Videos/ColorObjectTrackingVideo.mp4)
 
 These outputs are from two different computer monitors using the same video at different timestamps. In both outputs, the system applies bounding boxes around the colors that it was designed to track. In the first image, red, green, and blue round objects have bounding boxes around them. In the second image, the same operation is performed on hemisphere-shaped objects.
 
@@ -195,9 +192,7 @@ This confirms that the system functions as intended.
 
 ## Utilization Report
 
-### Implementation Utilization Report
-
-<!-- ![Vivado implementation utilization report](images/utilization_report.png) -->
+![Implementation Utilization Report](Images/Utilization_Report.png)
 
 | Resource | Used | Available | Utilization |
 | --- | ---: | ---: | ---: |
