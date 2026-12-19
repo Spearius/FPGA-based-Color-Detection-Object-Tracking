@@ -6,14 +6,11 @@ As a video plays on the external monitor, the system detects red, green, and blu
 
 ## Hardware and Software Used
 
-### Hardware
 - **Digilent Zybo Z7-10 FPGA Development Board**
 - **External HDMI Monitor** - Displays processed video and bounding boxes
 - **HDMI Cables** - Video input and output connections
-
-### Software and Development Tools
 - **Vivado 2023.1**
-  - Verilog Hardware Description Language (HDL)
+  - Verilog Hardware Description Language (HDL)  
 
 ### Onboard Switch Assignments
 
